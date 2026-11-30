@@ -17,6 +17,7 @@ python3 -m unittest discover -s tests -v
 | `test_accepted_decision_with_approval_passes` | A properly approved decision passes |
 | `test_draft_compliance_blocks_phi_note` | A draft compliance scope blocks PHI-tagged notes |
 | `test_quote_must_match_stored_transcript` | A stored quote must appear in its transcript |
+| `test_template_draft_scope_does_not_block_a_phi_note` | A draft template does not act as a live compliance gate |
 
 ## What this does not test
 

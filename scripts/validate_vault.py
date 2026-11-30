@@ -360,7 +360,12 @@ def check_phi_gate(root: Path, files: list[Path]) -> list[str]:
             data, _ = read_frontmatter(path)
         except ValueError:
             continue
-        if data.get("type") == "compliance-scope" and data.get("status") == "draft":
+        if (
+            data.get("type") == "compliance-scope"
+            and data.get("status") == "draft"
+            and data.get("example") is not True
+            and "99-Playbook/Templates" not in path.as_posix()
+        ):
             draft_scopes.append(path)
     if not draft_scopes:
         return errors

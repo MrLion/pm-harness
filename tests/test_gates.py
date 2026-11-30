@@ -166,6 +166,33 @@ phi: true
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("PHI-tagged note", result.stdout)
 
+    def test_template_draft_scope_does_not_block_a_phi_note(self) -> None:
+        root = make_vault()
+        write(root, "99-Playbook/Templates/Compliance/COMP-001-Scope.md", """---
+type: compliance-scope
+project: pm-harness
+id: COMP-001
+status: draft
+updated: 2026-11-23
+owner: Unassigned
+data_classification: unsure
+jurisdiction: unsure
+---
+# Scope template
+""")
+        write(root, "02-Problems/PROB-001-PHI.md", """---
+type: problem
+project: pm-harness
+id: PROB-001
+status: discovery
+updated: 2026-11-23
+phi: true
+---
+# Problem
+""")
+        result = run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_quote_must_match_stored_transcript(self) -> None:
         root = make_vault()
         (root / "02-Problems").mkdir(parents=True)

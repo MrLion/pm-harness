@@ -7,6 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-30
+
+### Fixed
+
+- A draft compliance **template** no longer counts as a live compliance gate, so it cannot block a
+  PHI-tagged note when the live scope is resolved.
+- Added a regression test for the template-versus-live scope distinction. The contract suite now has
+  nine tests.
+
 ## [0.3.0] - 2026-11-30
 
 ### Notable
