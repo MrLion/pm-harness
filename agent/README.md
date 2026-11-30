@@ -7,7 +7,9 @@
 
 | Path | Purpose |
 |---|---|
-| `skills/productivity/pm/` | PM skill: procedures, references, and the wikilink checker |
+| `skills/productivity/pm/SKILL.md` | 125-line router: commands, gates, write boundaries |
+| `skills/productivity/pm/references/` | Detailed procedures and field definitions, loaded on demand |
+| `skills/productivity/pm/scripts/` | Wikilink checker |
 
 ## Install
 

@@ -1,6 +1,6 @@
 # PM Playbook
 
-**Version:** 0.3.1 · [Changelog](CHANGELOG.md) · [Versioning](VERSIONING.md) · [Schema migrations](SCHEMA-MIGRATIONS.md)
+**Version:** 0.3.2 · [Changelog](CHANGELOG.md) · [Versioning](VERSIONING.md) · [Schema migrations](SCHEMA-MIGRATIONS.md)
 
 **Status:** early, single-maintainer, and not production-critical. Borrow the ideas; do not depend on this repository for consequential work without your own review.
 

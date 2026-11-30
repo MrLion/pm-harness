@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-11-30
+
+### Changed
+
+- Split the `pm` skill from **577 lines to 125 lines**. Command procedures, artifact frameworks,
+  template rules, dashboard queries, vault/frontmatter/ID rules, documentation ownership, and
+  anti-patterns now live in `agent/skills/productivity/pm/references/` and load on demand.
+- `pm` skill version is **1.21.0**. The command surface, gates, and write boundaries are unchanged.
+- The skill now states the structural-gate contract directly: PRD links, decision approval, PHI
+  block, typed evidence, and template-as-evidence rejection.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed
