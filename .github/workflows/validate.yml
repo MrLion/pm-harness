@@ -18,3 +18,5 @@ jobs:
         run: python3 scripts/validate_vault.py
       - name: Validate worked example
         run: python3 scripts/validate_vault.py examples/vertical-slice
+      - name: Run contract gate tests
+        run: python3 -m unittest discover -s tests -v

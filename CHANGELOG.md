@@ -7,6 +7,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Notable
+
+- The gates are now structural. CI rejects a live PRD without a linked opportunity, decision,
+  completed experiment, baseline, challenge, and evidence rows; an accepted decision without a named
+  human approver; and a PHI-tagged note while the compliance scope is `draft`.
+- Evidence is typed. A live note can carry `evidence` entries with `source_type`, `pointer`, `date`,
+  and `strength`; `agent-inferred` entries never count toward a gate, and a stored quote must appear
+  in its transcript.
+- Contract tests run in CI. Agent-behavior evals remain a separate release exercise because they
+  require a model call.
+
+### Added
+
+- `tests/test_gates.py`, eight deterministic tests for the PRD, decision, PHI, and quote gates.
+- `tests/README.md`, documenting what the contract tests cover and what requires a model eval.
+- `05-Decisions/_Approvals.md`, an append-only human approval log.
+- `SCHEMA-MIGRATIONS.md`, mapping schema 2 to the new PRD, decision, evidence, and PHI fields.
+- Staleness thresholds by artifact type in the validator.
+
+### Changed
+
+- `pm` skill is **1.20.0**; `/pm prd` names the structural fields and `/pm decide` names the approval
+  fields.
+- README now states that the agent prompt is a pre-check and the validator is the structural check.
+- PRD template carries `experiment`, `experiment_status`, `baseline_metric`, and a Challenge section.
+- Decision template carries `approved_by` and `approved_at`.
+- `_Templates` documents the evidence, approval, PHI, and PRD fields.
+
+### Migration
+
+- Add the schema 2 fields to existing live notes. `Unknown`, `Unassigned`, and `[]` are valid
+  placeholders; the validator names the missing field.
+
 ## [0.2.1] - 2026-11-23
 
 ### Fixed

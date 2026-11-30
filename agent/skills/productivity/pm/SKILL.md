@@ -1,7 +1,7 @@
 ---
 name: pm
 description: "PM work on the Obsidian vault: discovery to review."
-version: 1.19.0
+version: 1.20.0
 author: PM Playbook
 license: MIT
 platforms: [linux, macos, windows]
@@ -396,12 +396,22 @@ Draft `07-Delivery/PRDs/PRD-NNN.md`. Refuse (and say why) if the validation gate
 no evidence table, no challenge run, no baseline metric. When refusing, offer the experiment
 that would unblock it.
 
+Set `opportunity`, `decision`, `experiment`, `experiment_status`, and `baseline_metric` in the
+frontmatter, and include a `## Challenge` section and at least one sourced Evidence row. The
+validator rejects a live PRD that is missing any of these; the prompt refusal is only the pre-check.
+
+Evidence is a YAML list with `source_type`, `pointer`, `date`, and `strength`. `agent-inferred` never
+counts toward the gate. If a quote names a stored transcript, the quote must appear in it.
+
 ### `/pm decide <question>`
 Write `05-Decisions/DEC-NNN.md` — decision criteria (3–6, weighted when consequential), options
 with hard constraints, a tradeoffs table for summary, prose detail for every criterion, what each
 option gives up, rationale, assumptions, reversibility, residual risk/dissent, expected outcome
 (measurable, with a date), and review date. Propose it; the human accepts. Never mark a decision
 `accepted` on the human's behalf.
+
+An accepted decision requires `approved_by` (a named human) and `approved_at` (YYYY-MM-DD), plus a
+row in `05-Decisions/_Approvals.md`. The validator rejects an accepted decision without them.
 
 ### `/pm review`
 Vault-wide audit. Findings grouped, each with the file and the concrete gap:

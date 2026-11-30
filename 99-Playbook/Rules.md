@@ -89,6 +89,15 @@ market sizes, competitor behaviour, regulatory applicability, or dates.
 Pre-filled template examples are illustrative. Never cite an example row, ID, quote, or metric as
 product evidence.
 
+Evidence has provenance. A live note records `evidence` as a YAML list with `source_type`, `pointer`,
+`date`, and `strength`; `agent-inferred` entries never count toward a gate. If a quote names a stored
+transcript, the quote must appear in it. The validator reports primary versus inferred counts.
+
+The validator is the structural check, not the agent prompt. A live PRD needs a linked opportunity,
+decision, completed experiment, baseline, challenge, and evidence rows; an accepted decision needs a
+named human approver and approval date; a PHI-tagged note fails while the compliance scope is `draft`.
+Record every acceptance in the [approval log](../05-Decisions/_Approvals.md) as well as the decision note.
+
 ## 12. Scores support judgement, not replace it
 A score is a conversation starter. Never let a number close a discussion that evidence has not closed.
 

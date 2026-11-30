@@ -9,6 +9,9 @@ candidate_id: CAND-003
 decision: "[DEC-001](DEC-001-Build-Partner-Defer.md)"
 primary_metric: coverage
 outcome_metric: prediction_accuracy
+experiment: "[EXP-001](EXP-001-Comprehension-Test.md)"
+experiment_status: planned
+baseline_metric: Unknown
 product_manager: Unassigned
 product_owner: Unassigned
 compliance_owner: Unassigned
@@ -60,6 +63,10 @@ case_id: CASE-001
 - [ ] A changed order or added procedure invalidates or recalculates the estimate.
 - [ ] Self-pay and multiple-procedure cases are either supported or explicitly out of scope.
 - [ ] The estimate states the data source and the date it was generated.
+
+## Challenge
+
+The [OPP-001](OPP-001-Outpatient-Imaging-Cost.md) challenge verdict is **defer**. A PRD cannot proceed until the challenge is **go**, the experiment is completed, and the baseline is supplied.
 
 ## Metrics
 

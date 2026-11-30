@@ -16,15 +16,16 @@ Before `1.0.0`, breaking changes may ship in a **MINOR** release. The changelog 
 
 1. Update `VERSION`.
 2. Move the relevant entries from `[Unreleased]` to the new version in `CHANGELOG.md`.
-3. Commit both files.
-4. Tag the commit:
+3. If frontmatter changed, add the migration to [SCHEMA-MIGRATIONS](SCHEMA-MIGRATIONS.md).
+4. Commit the version, changelog, and migration changes.
+5. Tag the commit:
 
    ```bash
    git tag -a vX.Y.Z -m "vX.Y.Z"
    git push origin main --tags
    ```
 
-5. Create the GitHub release:
+6. Create the GitHub release:
 
    ```bash
    gh release create vX.Y.Z --title "vX.Y.Z" --notes-file CHANGELOG.md

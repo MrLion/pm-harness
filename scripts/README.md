@@ -31,9 +31,12 @@ sections for the operator to fill. It does not invent evidence.
 python3 -m pip install -r scripts/requirements.txt
 python3 scripts/validate_vault.py
 python3 scripts/validate_vault.py examples/vertical-slice
+python3 -m unittest discover -s tests -v
 ```
 
-Exit code 1 means an error. Warnings do not fail CI.
+Exit code 1 means an error. Warnings do not fail CI. The validator enforces the PRD gate, decision
+approval, the draft-compliance/PHI block, template-as-evidence rejection, and typed evidence
+provenance. The contract tests cover those gates; agent-behavior evals are separate.
 
 ## Install the agent layer
 

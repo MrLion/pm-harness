@@ -92,8 +92,13 @@ queryable immediately. Copy the template frontmatter, then update `project`, `id
 | `risk_type` (primary risk) | `value` · `usability` · `feasibility` · `viability` |
 | `risk_owner` | `PM` · `Design` · `Eng` · named role |
 | `candidate_id` (prd) | stable Opportunity candidate row ID, e.g. `CAND-001`; the Discovery Map links the same row |
-| `opportunity` / `decision` (PRD) | quoted Obsidian links, e.g. `"[OPP-001](OPP-001-Outpatient-Imaging-Cost.md)"`, so traceability resolves |
-| `primary_metric` (prd) | gate on "no baseline, no brief" |
+| `opportunity` / `decision` / `experiment` (PRD) | quoted links; a live PRD must resolve all three |
+| `experiment_status` (PRD) | `planned` → `running` → `completed` or `passed`; a live PRD requires `completed` or `passed` |
+| `primary_metric` (PRD) | the one metric the brief moves |
+| `baseline_metric` (PRD) | current value before the change; `Unknown` fails the PRD gate |
+| `approved_by` / `approved_at` (decision) | named human approver and ISO date; required when `status: accepted` |
+| `evidence` | YAML list of `source_type` (`interview`, `dataset`, `document`, `agent-inferred`), `pointer`, `date`, `strength`, optional `quote` and `transcript`; only primary sources count toward a gate |
+| `phi` | `true` marks a note as PHI-tagged; a draft compliance scope makes it a blocking error |
 
 **Templates carry their real `type`, not `type: template`.** That is deliberate: the schema stays
 correct when you copy the file, and these files sit in `99-Playbook/`, outside every folder-scoped

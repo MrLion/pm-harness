@@ -15,6 +15,8 @@ example: true
 case_id: CASE-001
 decision_owner: Unassigned
 accountable_owner: Unassigned
+approved_by: Unassigned
+approved_at: null
 ---
 
 > [!WARNING] Illustrative example — not evidence
