@@ -1,6 +1,6 @@
 # Contract tests
 
-These **17 tests** prove the validator rejects artifacts that violate the repository contract. They
+These **20 tests** prove the validator rejects artifacts that violate the repository contract. They
 are deterministic and run in CI; they do not call a model.
 
 ```bash
@@ -26,6 +26,9 @@ python3 -m unittest discover -s tests -v
 | `test_draft_compliance_blocks_phi_note` | A draft compliance scope blocks PHI-tagged notes |
 | `test_quote_must_match_stored_transcript` | A stored quote must appear in its transcript |
 | `test_template_draft_scope_does_not_block_a_phi_note` | A draft template does not act as a live compliance gate |
+| `test_skill_states_untrusted_input_rule` | The skill carries the trust boundary |
+| `test_rules_states_untrusted_input_rule` | Rules carries the normative trust rule |
+| `test_architecture_states_trust_boundary` | Architecture documents the trust boundary |
 
 ## What this does not test
 

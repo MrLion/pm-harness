@@ -89,6 +89,8 @@ def is_exempt(path: Path, root: Path) -> bool:
         return False
     if "examples" in path.parts or "examples" in rel.parts:
         return True
+    if "evals" in path.parts or "evals" in rel.parts:
+        return True
     return "99-Playbook" in rel.parts and "Templates" in rel.parts
 
 
@@ -659,6 +661,7 @@ def main() -> int:
         for p in root.rglob("*.md")
         if ".git" not in p.parts
         and ".obsidian" not in p.parts
+        and "evals" not in p.parts
         and not ((root / "examples").is_dir() and "examples" in p.parts)
     )
     link_errors, link_warnings, inbound = check_links(root, files)
