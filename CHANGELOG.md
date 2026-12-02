@@ -7,6 +7,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Notable
+
+- The validator now resolves PRD references instead of trusting strings. The linked experiment's
+  `status` is the source of truth; a PRD cannot declare its own success.
+- `example: true` is invalid in a live artifact folder. Only `examples/` and
+  `99-Playbook/Templates/` are exempt.
+- Accepted decisions require an allowlisted approver and a matching row in `_Approvals.md`. The git
+  author is not used as proof of humanity.
+- Untagged MRN/SSN-shaped strings fail; DOB/phone shapes warn. This is a tripwire, not a guarantee.
+
+### Added
+
+- `05-Decisions/approvers.yaml`, the approver allowlist.
+- PHI-shaped identifier tripwire in the validator.
+- Nine new contract tests: dead links, self-declared experiment completion, missing evidence key,
+  live `example` flag, allowlist, approval-log row, MRN, DOB/phone warning, and missing transcript.
+- Schema 3 migration notes.
+
+### Changed
+
+- PRD evidence is a required non-empty `evidence` list; a hand-typed body row alone does not open the
+  gate.
+- Interview quotes require a stored transcript; missing or unresolved transcripts fail.
+- `pm` skill is **1.22.0**; command text no longer treats `experiment_status` as a PRD field.
+- Contract suite is **17 tests**.
+
 ## [0.3.2] - 2026-11-30
 
 ### Changed

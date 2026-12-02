@@ -1,0 +1,6 @@
+# Decision approvers
+#
+# Only humans listed here can approve a decision. Add names, roles, or emails; the validator matches
+# `approved_by` against this list. Keep the list short and current.
+
+approvers: []

@@ -43,7 +43,7 @@ except ImportError:  # pragma: no cover - reported in main()
 LINK_RE = re.compile(r"!?\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 ID_IN_NAME_RE = re.compile(r"^([A-Z]+(?:-[A-Z]+)?-\d{3,4}(?:-\d{2})?)")
-CONTENT_DIR_RE = re.compile(r"^\d{2}-")
+CONTENT_DIR_RE = re.compile(r"^(?:0\d|1[01])-")
 
 
 def slugify(value: str) -> str:
@@ -79,6 +79,52 @@ def is_content_note(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return any(CONTENT_DIR_RE.match(part) for part in rel.parts[:-1])
+
+
+def is_exempt(path: Path, root: Path) -> bool:
+    """Examples and templates are illustrative; they are not live artifacts."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return False
+    if "examples" in path.parts or "examples" in rel.parts:
+        return True
+    return "99-Playbook" in rel.parts and "Templates" in rel.parts
+
+
+def resolve_reference(root: Path, note: Path, value: object, expected_type: str) -> tuple[Path | None, str]:
+    """Resolve a quoted link or plain ID to a note of the expected type."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None, "missing reference"
+    match = LINK_RE.search(raw)
+    target = match.group(2).strip() if match else raw
+    target = target.strip("<>").split("#", 1)[0]
+    candidates: list[Path] = []
+    if target and not target.startswith(("http://", "https://")):
+        candidates.append((note.parent / target).resolve())
+    # Plain IDs and bare filenames are resolved against the vault.
+    id_match = re.search(r"[A-Z]+(?:-[A-Z]+)?-\d{3,4}(?:-\d{2})?", target)
+    ids = {id_match.group(0)} if id_match else set()
+    ids.add(target)
+    for candidate in root.rglob("*.md"):
+        try:
+            data, _ = read_frontmatter(candidate)
+        except ValueError:
+            continue
+        if str(data.get("id", "")) in ids or candidate.name in ids:
+            candidates.append(candidate)
+            break
+    for candidate in candidates:
+        if not candidate.exists() or candidate.suffix.lower() != ".md":
+            continue
+        try:
+            data, _ = read_frontmatter(candidate)
+        except ValueError:
+            continue
+        if data.get("type") == expected_type:
+            return candidate, ""
+    return None, f"does not resolve to a {expected_type} note"
 
 
 def collect_links(path: Path) -> list[str]:
@@ -232,7 +278,7 @@ def check_template_evidence(root: Path, files: list[Path]) -> list[str]:
             data, text = read_frontmatter(path)
         except ValueError:
             continue
-        if data.get("example") is True:
+        if is_exempt(path, root):
             continue
         in_evidence = False
         for line in text.splitlines():
@@ -293,42 +339,102 @@ def _evidence_rows(text: str) -> list[str]:
     return rows
 
 
+def _primary_evidence(evidence: object) -> list[dict]:
+    if not isinstance(evidence, list):
+        return []
+    return [
+        item
+        for item in evidence
+        if isinstance(item, dict)
+        and str(item.get("source_type", "")).strip().lower() != "agent-inferred"
+    ]
+
+
 def check_prd_gate(root: Path, files: list[Path]) -> list[str]:
     errors: list[str] = []
     for path in files:
-        if not is_content_note(path, root):
+        if not is_content_note(path, root) or is_exempt(path, root):
             continue
         try:
             data, text = read_frontmatter(path)
         except ValueError:
             continue
-        if data.get("type") != "prd" or data.get("example") is True:
+        if data.get("type") != "prd":
             continue
-        for field in ("opportunity", "decision", "experiment", "baseline_metric"):
-            if not _nonempty(data.get(field)):
-                errors.append(f"{path}: PRD gate: missing or unresolved {field}")
-        if str(data.get("experiment_status", "")).strip().lower() not in {"completed", "passed"}:
-            errors.append(f"{path}: PRD gate: experiment_status must be completed or passed")
+        for field, expected in (
+            ("opportunity", "opportunity"),
+            ("decision", "decision"),
+            ("experiment", "experiment"),
+        ):
+            resolved, reason = resolve_reference(root, path, data.get(field), expected)
+            if resolved is None:
+                errors.append(f"{path}: PRD gate: {field} {reason}")
+            elif expected == "experiment":
+                experiment_data, _ = read_frontmatter(resolved)
+                if str(experiment_data.get("status", "")).strip().lower() not in {"completed", "passed"}:
+                    errors.append(
+                        f"{path}: PRD gate: linked experiment is not completed "
+                        f"({experiment_data.get('status', 'missing')})"
+                    )
+        if not _nonempty(data.get("baseline_metric")):
+            errors.append(f"{path}: PRD gate: missing or unresolved baseline_metric")
         if not re.search(r"^##\s+(Adversarial )?Challenge\b", text, re.MULTILINE | re.IGNORECASE):
             errors.append(f"{path}: PRD gate: no Challenge section")
         if not _evidence_rows(text):
             errors.append(f"{path}: PRD gate: no Evidence table rows")
         evidence = data.get("evidence")
-        if isinstance(evidence, list) and evidence:
-            primary = [
-                item for item in evidence
-                if isinstance(item, dict)
-                and str(item.get("source_type", "")).strip().lower() != "agent-inferred"
-            ]
-            if not primary:
-                errors.append(f"{path}: PRD gate: evidence is agent-inferred only")
+        if not isinstance(evidence, list) or not evidence:
+            errors.append(f"{path}: PRD gate: missing evidence key")
+        elif not _primary_evidence(evidence):
+            errors.append(f"{path}: PRD gate: evidence is agent-inferred only")
     return errors
+
+
+def _approvers(root: Path) -> tuple[set[str], str | None]:
+    path = root / "05-Decisions" / "approvers.yaml"
+    if not path.exists():
+        return set(), "approvers.yaml is missing"
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        return set(), f"approvers.yaml is invalid: {exc}"
+    values = data.get("approvers") if isinstance(data, dict) else data
+    if not isinstance(values, list):
+        return set(), "approvers.yaml must contain an approvers list"
+    allowed: set[str] = set()
+    for item in values:
+        if isinstance(item, str):
+            allowed.add(item.strip())
+        elif isinstance(item, dict):
+            for key in ("id", "name", "email"):
+                if item.get(key):
+                    allowed.add(str(item[key]).strip())
+    return allowed, None
+
+
+def _approval_rows(root: Path) -> list[list[str]]:
+    path = root / "05-Decisions" / "_Approvals.md"
+    if not path.exists():
+        return []
+    rows: list[list[str]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not cells or all(set(cell) <= set("-: ") for cell in cells):
+            continue
+        if any(cell.lower() in {"date", "decision", "approved by", "decision status", "commit"} for cell in cells):
+            continue
+        rows.append(cells)
+    return rows
 
 
 def check_decision_approval(root: Path, files: list[Path]) -> list[str]:
     errors: list[str] = []
+    allowed, allow_error = _approvers(root)
+    approval_rows = _approval_rows(root)
     for path in files:
-        if not is_content_note(path, root):
+        if not is_content_note(path, root) or is_exempt(path, root):
             continue
         try:
             data, _ = read_frontmatter(path)
@@ -336,20 +442,64 @@ def check_decision_approval(root: Path, files: list[Path]) -> list[str]:
             continue
         if data.get("type") != "decision" or data.get("status") != "accepted":
             continue
-        if data.get("example") is True:
-            continue
         approver = str(data.get("approved_by", "")).strip()
-        if not approver or approver.lower() in {"unassigned", "unknown", "agent", "hermes", "pm-agent"}:
-            errors.append(f"{path}: accepted decision has no named human approver")
+        if allow_error:
+            errors.append(f"{path}: {allow_error}")
+        elif not approver or approver not in allowed:
+            errors.append(f"{path}: approved_by is not in 05-Decisions/approvers.yaml")
         approved_at = data.get("approved_at")
         if not approved_at:
             errors.append(f"{path}: accepted decision has no approved_at date")
-        else:
-            try:
-                dt.date.fromisoformat(str(approved_at))
-            except ValueError:
-                errors.append(f"{path}: approved_at is not a real YYYY-MM-DD date")
+            continue
+        try:
+            dt.date.fromisoformat(str(approved_at))
+        except ValueError:
+            errors.append(f"{path}: approved_at is not a real YYYY-MM-DD date")
+            continue
+        decision_id = str(data.get("id", "")).strip()
+        matched = any(
+            any(decision_id and decision_id in cell for cell in row)
+            and any(approver == cell or approver in cell for cell in row)
+            and any(str(approved_at) in cell for cell in row)
+            for row in approval_rows
+        )
+        if not matched:
+            errors.append(f"{path}: accepted decision has no matching row in 05-Decisions/_Approvals.md")
     return errors
+
+
+def check_example_flags(root: Path, files: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for path in files:
+        if not is_content_note(path, root) or is_exempt(path, root):
+            continue
+        try:
+            data, _ = read_frontmatter(path)
+        except ValueError:
+            continue
+        if data.get("example") is True and data.get("type") in {
+            "prd", "decision", "opportunity", "problem", "experiment", "research",
+        }:
+            errors.append(f"{path}: example: true is not allowed in a live folder")
+    return errors
+
+
+def check_phi_tripwire(root: Path, files: list[Path]) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    ssn = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
+    mrn = re.compile(r"\bMRN(?:[\s:#-]*[A-Z0-9-]{3,})?\b", re.IGNORECASE)
+    dob = re.compile(r"\b(?:DOB|date of birth)\b|\b(?:0?[1-9]|1[0-2])[/-](?:0?[1-9]|[12]\d|3[01])[/-](?:19|20)\d{2}\b", re.IGNORECASE)
+    phone = re.compile(r"\b\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b")
+    for path in files:
+        if not is_content_note(path, root) or is_exempt(path, root):
+            continue
+        text = path.read_text(errors="ignore")
+        if ssn.search(text) or mrn.search(text):
+            errors.append(f"{path}: PHI-shaped identifier detected (SSN/MRN); this vault is no-PHI")
+        if dob.search(text) or phone.search(text):
+            warnings.append(f"{path}: possible PHI-shaped date/phone; confirm the note is not patient data")
+    return errors, warnings
 
 
 def check_phi_gate(root: Path, files: list[Path]) -> list[str]:
@@ -396,7 +546,7 @@ def check_evidence_provenance(root: Path, files: list[Path]) -> tuple[list[str],
             data, _ = read_frontmatter(path)
         except ValueError:
             continue
-        if data.get("example") is True:
+        if is_exempt(path, root):
             continue
         items = data.get("evidence")
         if items is None:
@@ -424,9 +574,13 @@ def check_evidence_provenance(root: Path, files: list[Path]) -> tuple[list[str],
                 errors.append(f"{path}: evidence item {index} has invalid date")
             if source_type == "interview" and item.get("quote"):
                 transcript = item.get("transcript")
-                if transcript:
+                if not transcript:
+                    errors.append(f"{path}: evidence item {index} quote has no transcript")
+                else:
                     candidate = (path.parent / str(transcript)).resolve()
-                    if candidate.exists() and str(item["quote"]) not in candidate.read_text(errors="ignore"):
+                    if not candidate.exists():
+                        errors.append(f"{path}: evidence item {index} transcript does not exist: {transcript}")
+                    elif str(item["quote"]) not in candidate.read_text(errors="ignore"):
                         errors.append(f"{path}: evidence item {index} quote not found in transcript")
             if source_type and source_type != "agent-inferred":
                 primary += 1
@@ -447,7 +601,7 @@ def check_staleness(root: Path, files: list[Path]) -> list[str]:
             data, _ = read_frontmatter(path)
         except ValueError:
             continue
-        if data.get("example") is True:
+        if is_exempt(path, root):
             continue
         artifact_type = str(data.get("type", "")).strip().lower()
         limit = STALENESS_DAYS.get(artifact_type)
@@ -513,7 +667,9 @@ def main() -> int:
     evidence_errors = check_template_evidence(root, files)
     prd_errors = check_prd_gate(root, files)
     approval_errors = check_decision_approval(root, files)
+    example_errors = check_example_flags(root, files)
     phi_errors = check_phi_gate(root, files)
+    phi_tripwire_errors, phi_tripwire_warnings = check_phi_tripwire(root, files)
     provenance_errors, provenance_warnings = check_evidence_provenance(root, files)
     staleness_warnings = check_staleness(root, files)
     orphan_warnings = check_orphans(root, files, inbound)
@@ -530,7 +686,9 @@ def main() -> int:
         + evidence_errors
         + prd_errors
         + approval_errors
+        + example_errors
         + phi_errors
+        + phi_tripwire_errors
         + provenance_errors
         + duplicate_errors
     )
@@ -538,6 +696,7 @@ def main() -> int:
         link_warnings
         + fm_warnings
         + provenance_warnings
+        + phi_tripwire_warnings
         + staleness_warnings
         + orphan_warnings
     )

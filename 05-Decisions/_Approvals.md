@@ -1,7 +1,8 @@
 # Decision approvals
 
 One row per accepted decision. The decision note carries `approved_by` and `approved_at`; this log is
-the append-only audit trail that those fields point to.
+the append-only audit trail that those fields point to. The approver must also appear in
+[approvers.yaml](approvers.yaml); the validator checks both.
 
 Do not record a decision as accepted until the named human has approved it. Do not put personal
 contact details or patient data here.

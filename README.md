@@ -1,6 +1,6 @@
 # PM Playbook
 
-**Version:** 0.3.2 · [Changelog](CHANGELOG.md) · [Versioning](VERSIONING.md) · [Schema migrations](SCHEMA-MIGRATIONS.md)
+**Version:** 0.4.0 · [Changelog](CHANGELOG.md) · [Versioning](VERSIONING.md) · [Schema migrations](SCHEMA-MIGRATIONS.md)
 
 **Status:** early, single-maintainer, and not production-critical. Borrow the ideas; do not depend on this repository for consequential work without your own review.
 
@@ -24,11 +24,13 @@ The canonical discovery-to-delivery chain and its transition gates are in
 The harness will not invent evidence, silently rewrite strategy, or produce a solution brief before
 validation. Empty fields and `Evidence unavailable.` are preferable to plausible fiction.
 
-The agent prompt is a pre-check; the validator is the structural check. CI rejects a live PRD without
-a linked opportunity, decision, completed experiment, baseline, challenge, and evidence rows. It
-rejects an accepted decision without a named human approver, a PHI-tagged note while the compliance
-scope is `draft`, and evidence marked `agent-inferred` when it is the only support for a gate. The
-contract tests live in [`tests/`](tests/README.md).
+The agent prompt is a pre-check; the validator is the structural check. CI rejects a live PRD unless
+its opportunity, decision, and experiment resolve to notes of the right type, the linked experiment is
+`completed`/`passed`, and it has a baseline, a non-empty `evidence` list, a Challenge section, and
+Evidence rows. It rejects an accepted decision without an allowlisted `approved_by`, an `approved_at`,
+and a matching `_Approvals.md` row. It rejects `example: true` in a live artifact folder, a PHI-tagged
+note while the compliance scope is `draft`, and an untagged MRN/SSN-shaped string. The contract tests
+live in [`tests/`](tests/README.md).
 
 ## Platform and vault layout
 

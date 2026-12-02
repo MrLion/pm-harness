@@ -93,10 +93,11 @@ queryable immediately. Copy the template frontmatter, then update `project`, `id
 | `risk_owner` | `PM` · `Design` · `Eng` · named role |
 | `candidate_id` (prd) | stable Opportunity candidate row ID, e.g. `CAND-001`; the Discovery Map links the same row |
 | `opportunity` / `decision` / `experiment` (PRD) | quoted links; a live PRD must resolve all three |
-| `experiment_status` (PRD) | `planned` → `running` → `completed` or `passed`; a live PRD requires `completed` or `passed` |
+| `experiment` (PRD) | quoted link to a live experiment note; the validator reads that note's `status` (must be `completed` or `passed`) |
+| `evidence` (PRD) | required non-empty YAML list; a body Evidence table alone does not open the gate |
 | `primary_metric` (PRD) | the one metric the brief moves |
 | `baseline_metric` (PRD) | current value before the change; `Unknown` fails the PRD gate |
-| `approved_by` / `approved_at` (decision) | named human approver and ISO date; required when `status: accepted` |
+| `approved_by` / `approved_at` (decision) | must match `05-Decisions/approvers.yaml` and a row in `_Approvals.md` when `status: accepted` |
 | `evidence` | YAML list of `source_type` (`interview`, `dataset`, `document`, `agent-inferred`), `pointer`, `date`, `strength`, optional `quote` and `transcript`; only primary sources count toward a gate |
 | `phi` | `true` marks a note as PHI-tagged; a draft compliance scope makes it a blocking error |
 

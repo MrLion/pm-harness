@@ -1,7 +1,7 @@
 ---
 name: pm
 description: "PM work on the Obsidian vault: discovery to review."
-version: 1.21.0
+version: 1.22.0
 author: PM Playbook
 license: MIT
 platforms: [linux, macos, windows]
@@ -72,7 +72,7 @@ The table is the contract; read the matching section of `references/commands.md`
 | `/pm discover` | Research first; write candidate `PROB-NNN` notes; rank by severity × frequency × evidence; update the Discovery Map only with links. No approved goal means no opportunity tree. |
 | `/pm analyze <ID>` | Evidence audit → customer/business/strategic impact → alternatives → four risks → unknowns → cheapest experiment. End with what would change the recommendation. |
 | `/pm challenge <ID>` | Adversarial review written into `## Adversarial challenge`. Name the load-bearing assumption, contradicting evidence, unsupported claims, and the cheapest kill test. |
-| `/pm prd <ID>` | Draft only after the structural gate passes. Set `opportunity`, `decision`, `experiment`, `experiment_status`, `baseline_metric`; include Challenge and Evidence. Refuse otherwise. |
+| `/pm prd <ID>` | Draft only after the structural gate passes. Resolve `opportunity`, `decision`, and `experiment`; the linked experiment must be `completed`/`passed`. Require `baseline_metric`, `evidence`, Challenge, and Evidence rows. Refuse otherwise. |
 | `/pm decide <question>` | Write `05-Decisions/DEC-NNN.md` with criteria, options, tradeoffs, rationale, risks, expected outcome, and review date. Propose it; never mark it `accepted`. |
 | `/pm review` | Vault-wide audit grouped by stale, orphaned, unsupported, contradictory, missing metrics, unrecorded outcomes, research gaps, map integrity, compliance. End with three fixes; do not edit unless asked. |
 

@@ -34,9 +34,10 @@ python3 scripts/validate_vault.py examples/vertical-slice
 python3 -m unittest discover -s tests -v
 ```
 
-Exit code 1 means an error. Warnings do not fail CI. The validator enforces the PRD gate, decision
-approval, the draft-compliance/PHI block, template-as-evidence rejection, and typed evidence
-provenance. The contract tests cover those gates; agent-behavior evals are separate.
+Exit code 1 means an error. Warnings do not fail CI. The validator enforces PRD link resolution and
+the PRD gate, approver allowlist plus approval-log matching, the draft-compliance/PHI block, the
+PHI-shaped MRN/SSN tripwire, template-as-evidence rejection, and typed evidence provenance. The
+contract tests cover those gates; agent-behavior evals are separate.
 
 ## Install the agent layer
 

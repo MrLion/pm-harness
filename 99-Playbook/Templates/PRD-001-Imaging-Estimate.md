@@ -10,8 +10,8 @@ decision: "[DEC-001](DEC-001-Build-Partner-Defer.md)"
 primary_metric: coverage
 outcome_metric: prediction_accuracy
 experiment: "[EXP-001](EXP-001-Comprehension-Test.md)"
-experiment_status: planned
 baseline_metric: Unknown
+evidence: []
 product_manager: Unassigned
 product_owner: Unassigned
 compliance_owner: Unassigned
